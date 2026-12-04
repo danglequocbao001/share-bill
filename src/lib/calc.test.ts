@@ -1,7 +1,7 @@
 // Tự kiểm tra phần tính tiền. Chạy: pnpm test (Node ≥ 22.18 chạy thẳng file .ts)
 import type { Expense } from '../types.ts';
 import { computeBalances, roundSettlement, simplifyDebts } from './calc.ts';
-import { initials, parseAmount } from './format.ts';
+import { initials, parseAmount, whoText } from './format.ts';
 
 const check = (actual: unknown, expected: unknown, label: string) => {
   const [a, e] = [JSON.stringify(actual), JSON.stringify(expected)];
@@ -74,5 +74,18 @@ check(
   [0, 0],
   'chuyển tiền',
 );
+
+// Ghi tên ai chịu: nhóm ít / chia ít người → tên người chịu; nhóm đông → "cả nhóm trừ".
+const crew = ['An', 'Bình', 'Chi', 'Dũng', 'Em', 'Giang'].map((name, i) => ({ id: String(i), name }));
+const who: [string[], string][] = [
+  [['0', '1', '2', '3', '4', '5'], 'cả nhóm (6 người)'],
+  [['0', '1'], 'An, Bình'],
+  [['0', '1', '2'], 'An, Bình, Chi'],
+  [['0', '1', '2', '3'], 'cả nhóm trừ Em, Giang'],
+  [['0', '1', '2', '3', '4'], 'cả nhóm trừ Giang'],
+];
+for (const [ids, expected] of who) check(whoText('custom', ids, crew), expected, expected);
+check(whoText('custom', ['0', '1', '2', '3'], crew.slice(0, 5)), 'cả nhóm trừ Em', '5 người chia 4');
+check(whoText('custom', ['0', '1'], crew.slice(0, 3)), 'An, Bình', 'nhóm 3 chia 2');
 
 console.log('calc ok');

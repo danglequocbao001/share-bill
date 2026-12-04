@@ -1,3 +1,5 @@
+import type { ID, Person, SplitMode } from '../types.ts';
+
 const vndCurrency = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
   currency: 'VND',
@@ -51,3 +53,17 @@ const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
 });
 
 export const formatDateTime = (timestamp: number): string => dateFormatter.format(timestamp);
+
+/**
+ * Ai cùng chịu khoản này — đọc là biết tên, không phải đếm:
+ * "cả nhóm (5 người)" · "Tan, Truc" · "cả nhóm trừ An, Bình".
+ * Chia cho ít người (≤ 3) hoặc ít hơn số người bị loại → ghi tên người chịu;
+ * còn lại → ghi "cả nhóm trừ" những người không chịu (danh sách ngắn hơn).
+ */
+export const whoText = (splitMode: SplitMode, ids: ID[], people: Person[]): string => {
+  const out = people.filter((p) => !ids.includes(p.id));
+  if (splitMode === 'equal' || out.length === 0) return `cả nhóm (${ids.length} người)`;
+  if (ids.length <= 3 || ids.length <= out.length)
+    return ids.map((id) => people.find((p) => p.id === id)?.name ?? '?').join(', ');
+  return `cả nhóm trừ ${out.map((p) => p.name).join(', ')}`;
+};

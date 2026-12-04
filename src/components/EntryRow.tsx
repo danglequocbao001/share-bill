@@ -1,8 +1,8 @@
 import { ArrowRightLeft, Gift } from 'lucide-react';
-import type { EntryKind, Expense, ID, Person, SplitMode } from '@/types';
+import type { EntryKind, Expense, ID } from '@/types';
 import { useBillStore } from '@/store/useBillStore';
 import { resolveParticipants } from '@/lib/calc';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, whoText } from '@/lib/format';
 
 const DEFAULT_TITLE: Record<EntryKind, string> = {
   expense: 'Khoản chi',
@@ -13,12 +13,6 @@ const DEFAULT_TITLE: Record<EntryKind, string> = {
 export const entryTitle = (entry: Pick<Expense, 'title' | 'kind'>) =>
   entry.title || DEFAULT_TITLE[entry.kind];
 
-/** "cả nhóm (4 người)" · "An, Bình, Chi" · "5 người" */
-export const whoText = (splitMode: SplitMode, ids: ID[], people: Person[]): string => {
-  if (splitMode === 'equal') return `cả nhóm (${ids.length} người)`;
-  if (ids.length > 3) return `${ids.length} người`;
-  return ids.map((id) => people.find((p) => p.id === id)?.name ?? '?').join(', ');
-};
 
 export function EntryRow({ expense }: { expense: Expense }) {
   const people = useBillStore((s) => s.people);
@@ -33,7 +27,7 @@ export function EntryRow({ expense }: { expense: Expense }) {
       ? `→ ${nameOf(ids[0])}`
       : expense.kind === 'sponsorship'
         ? `tài trợ · giảm cho ${who}`
-        : `trả · chia đều ${expense.splitMode === 'custom' ? 'cho ' : ''}${who}`;
+        : `trả · chia đều cho ${who}`;
   const tone =
     expense.kind === 'sponsorship' ? 'text-positive' : expense.kind === 'transfer' ? 'text-muted' : '';
   const Icon = expense.kind === 'sponsorship' ? Gift : expense.kind === 'transfer' ? ArrowRightLeft : null;

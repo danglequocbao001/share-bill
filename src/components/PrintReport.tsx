@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import type { EntryKind, ID } from '@/types';
 import { DEFAULT_TITLE, useBillStore } from '@/store/useBillStore';
 import { computeBalances, grandTotal, resolveParticipants, simplifyDebts, totalByKind } from '@/lib/calc';
-import { formatDateTime, formatMoney, formatNumber } from '@/lib/format';
+import { formatDateTime, formatMoney, formatNumber, whoText } from '@/lib/format';
 import { BALANCE_PARTS } from '@/components/SummarySection';
 
 interface KindSection {
@@ -151,9 +151,7 @@ export function PrintReport() {
                           <td>{entry.title || '—'}</td>
                           <td>{nameOf(entry.payerId)}</td>
                           <td>
-                            {entry.splitMode === 'equal'
-                              ? `Cả nhóm (${ids.length} người)`
-                              : ids.map(nameOf).join(', ') || '—'}
+                            {ids.length > 0 ? whoText(entry.splitMode, ids, people).replace(/^c/, 'C') : '—'}
                           </td>
                           <td className="num">{formatNumber(entry.amount)}</td>
                           {each && (

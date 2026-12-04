@@ -3,11 +3,11 @@ import { ArrowRightLeft, Check, Copy, Gift, Receipt, Trash2, X } from 'lucide-re
 import type { EntryKind, Expense, ID, SplitMode } from '@/types';
 import { useBillStore, withUndo } from '@/store/useBillStore';
 import { useToast } from '@/store/useToast';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, whoText } from '@/lib/format';
 import { Avatar } from '@/components/Avatar';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Sheet } from '@/components/Sheet';
-import { entryTitle, whoText } from '@/components/EntryRow';
+import { entryTitle } from '@/components/EntryRow';
 
 const KINDS = [
   {
@@ -135,7 +135,7 @@ function EntryForm({ initial, onClose }: EntrySheetProps) {
     ? `${nameOf(payerId)} chuyển cho ${nameOf(toId)} ${formatMoney(amount)}`
     : kind === 'sponsorship'
       ? `${nameOf(payerId)} tài trợ ${formatMoney(amount)} · giảm cho ${who} · mỗi người được giảm ${formatMoney(perPerson)}`
-      : `${nameOf(payerId)} trả ${formatMoney(amount)} · chia đều ${splitMode === 'custom' ? 'cho ' : ''}${who} · mỗi người ${formatMoney(perPerson)}`;
+      : `${nameOf(payerId)} trả ${formatMoney(amount)} · chia đều cho ${who} · mỗi người ${formatMoney(perPerson)}`;
 
   const choosePayer = (id: ID) => {
     setPayerId(id);
